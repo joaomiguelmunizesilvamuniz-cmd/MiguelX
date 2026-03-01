@@ -1,24 +1,104 @@
-BSD 2-Clause License
 
-Copyright (c) 2026, joaomiguelmunizesilvamuniz-cmd
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Miguelx_Store - Oficial</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background-color: #000; color: #fff; display: flex; justify-content: center; overflow-x: hidden; }
+        .app-container { width: 100vw; max-width: 450px; background: linear-gradient(180deg, #1a0000 0%, #000 30%); padding: 20px; min-height: 100vh; }
+        header { text-align: center; padding: 30px 0; }
+        header h1 { font-size: 2.5rem; letter-spacing: 5px; text-shadow: 0 0 15px #ff0000; }
+        header p { color: #ff0000; font-size: 0.8rem; font-weight: bold; }
+        .card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .val-num { color: #00ff40; font-weight: bold; }
+        input[type=range] { width: 100%; appearance: none; background: #333; height: 12px; border-radius: 6px; }
+        input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; background: #ff0000; border-radius: 4px; }
+        .btn-gerar { width: 100%; background: #ff0000; color: white; border: none; padding: 20px; border-radius: 10px; font-weight: bold; font-size: 1.1rem; margin: 20px 0; text-transform: uppercase; }
+        .eval-title { color: #ffcc00; font-size: 1.2rem; text-align: center; margin: 30px 0 15px; }
+        .input-box { width: 100%; background: #1a1a1a; border: 1px solid #333; color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; outline: none; }
+        .btn-enviar { width: 100%; background: transparent; border: 1px solid #00ff40; color: #00ff40; padding: 12px; border-radius: 8px; font-weight: bold; margin-bottom: 30px; cursor: pointer; }
+        .review-card { background: #0a0a0a; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ffcc00; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
+<div class="app-container">
+    <header>
+        <h1>MIGUELX</h1>
+        <p>AUXÍLIO DE MIRA AVANÇADO</p>
+    </header>
 
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
+    <div class="card"><div class="card-header">Aimbot <span class="val-num" id="v1">90</span></div><input type="range" min="0" max="100" value="90" oninput="document.getElementById('v1').innerText = this.value"></div>
+    <div class="card"><div class="card-header">ESP (0-100) <span class="val-num" id="v2">100</span></div><input type="range" min="0" max="100" value="100" oninput="document.getElementById('v2').innerText = this.value"></div>
+    <div class="card"><div class="card-header">AimFOV <span class="val-num" id="v3">45</span></div><input type="range" min="0" max="100" value="45" oninput="document.getElementById('v3').innerText = this.value"></div>
+    
+    <button class="btn-gerar" onclick="alert('CONFIGURAÇÃO MIGUELX GERADA!')">🚀 GERAR MINHA CONFIG</button>
 
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
+    <div class="eval-title">⭐ AVALIAÇÕES DA COMUNIDADE</div>
+    <input type="text" id="userName" class="input-box" placeholder="Seu nome...">
+    <textarea id="userMsg" class="input-box" rows="3" placeholder="O que achou do auxílio?"></textarea>
+    <button class="btn-enviar" onclick="saveReview()">PUBLICAR AVALIAÇÃO</button>
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    <div id="reviews-list"></div>
+
+    <p style="text-align:center; font-size: 0.7rem; color: #444; margin-top: 20px;">MIGUELX_STORE © 2026</p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+<script>
+    // Configuração do SEU Firebase (Pegue no painel do Firebase Console)
+    const firebaseConfig = {
+        apiKey: "COLE_AQUI",
+        authDomain: "COLE_AQUI",
+        databaseURL: "COLE_AQUI",
+        projectId: "COLE_AQUI",
+        storageBucket: "COLE_AQUI",
+        messagingSenderId: "COLE_AQUI",
+        appId: "COLE_AQUI"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function saveReview() {
+        const name = document.getElementById('userName').value;
+        const msg = document.getElementById('userMsg').value;
+        if(!name || !msg) return alert("Preencha tudo!");
+
+        db.ref('reviews').push({
+            name: name,
+            msg: msg,
+            date: Date.now()
+        });
+
+        document.getElementById('userName').value = '';
+        document.getElementById('userMsg').value = '';
+    }
+
+    // Carrega as avaliações de TODO MUNDO em tempo real
+    db.ref('reviews').on('value', (snapshot) => {
+        const list = document.getElementById('reviews-list');
+        list.innerHTML = '';
+        const data = snapshot.val();
+        if(data) {
+            Object.values(data).reverse().forEach(r => {
+                list.innerHTML += `
+                    <div class="review-card">
+                        <strong>${r.name}</strong><br>
+                        <span style="color:#ffcc00">★★★★★</span>
+                        <p style="color:#ccc; margin-top:5px;">"${r.msg}"</p>
+                    </div>
+                `;
+            });
+        }
+    });
+</script>
+</body>
+</html>
